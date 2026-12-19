@@ -239,9 +239,7 @@ function openEnv(){const o=document.getElementById('env');if(o.classList.contain
 const track=document.getElementById('track'),dots=document.getElementById('dots'),vids=[...track.querySelectorAll('video')];
 let cur=0;const total=vids.length;
 vids.forEach((v,i)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>{cur=i;upd()};dots.appendChild(d);
-  v.addEventListener('play',()=>{vids.forEach(o=>{if(o!==v)o.pause()});if(playing){aud.pause();resume=true}});
-  v.addEventListener('pause',backMusic);v.addEventListener('ended',backMusic)});
-function backMusic(){if(resume&&!vids.some(v=>!v.paused)&&!userOff){resume=false;aud.play().catch(()=>{})}}
+  v.muted=true;v.addEventListener('play',()=>{vids.forEach(o=>{if(o!==v)o.pause()})})});
 function upd(){track.style.transform='translateX(-'+cur*100+'%)';[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));vids.forEach((v,i)=>{if(i!==cur)v.pause()})}
 function mv(n){cur=(cur+n+total)%total;upd()}
 let sx=0,sy=0;const sl=document.getElementById('slider');
@@ -251,7 +249,7 @@ sl.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX,y=e.chang
 /* Музыка: положите music1.mp3, music2.mp3 ... рядом с index.html — они найдутся сами.
    Играет после открытия конверта, кнопка ♪ слева внизу включает/выключает. */
 const MEX=['mp3','m4a','ogg','wav'],tracks=[];
-let aud=null,playing=false,userOff=false,resume=false,idx=0;
+let aud=null,playing=false,userOff=false,idx=0;
 function findAud(n){return new Promise(res=>{let k=0;(function t(){if(k>=MEX.length)return res(null);const u='music'+n+'.'+MEX[k++],a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>res(u);a.onerror=t;a.src=u})()})}
 async function loadMusic(){for(let n=1;n<=10;n++){const u=await findAud(n);if(!u)break;tracks.push(u)}buildBtn()}
 function buildBtn(){const b=document.getElementById('mbtn');b.hidden=!tracks.length;b.classList.toggle('on',playing)}
@@ -259,7 +257,7 @@ function startMusic(){if(!tracks.length)return;
   if(!aud){aud=new Audio(tracks[0]);aud.onended=()=>{idx=(idx+1)%tracks.length;aud.src=tracks[idx];aud.play().catch(()=>{})};
     aud.onplay=()=>{playing=true;buildBtn()};aud.onpause=()=>{playing=false;buildBtn()}}
   aud.play().catch(()=>{})}
-function toggleMusic(){if(playing){userOff=true;resume=false;aud.pause()}else{userOff=false;startMusic()}}
+function toggleMusic(){if(playing){userOff=true;aud.pause()}else{userOff=false;startMusic()}}
 function autoPlay(){if(!userOff&&!playing)startMusic()}
 upd();loadMusic();
 
